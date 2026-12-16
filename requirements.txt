@@ -1,0 +1,16 @@
+duckdb
+dbt-core
+dbt-duckdb
+polars
+pandas
+pyarrow
+lightgbm
+scikit-learn
+mlflow
+streamlit
+plotly
+pyyaml
+requests
+holidays
+pytest
+ruff
