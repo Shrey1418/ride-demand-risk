@@ -18,3 +18,12 @@ models:
 
   - name: int_zone_hour_baseline
     description: Dense grid plus trailing same-hour-of-week baselines. The window excludes the current hour, so no leakage.
+
+  - name: int_zone_hour_label
+    description: Current-hour high-risk label (rule B). Null when the baseline is incomplete, 0 when volume is too low or the rule is not met.
+    columns:
+      - name: is_high_risk
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]

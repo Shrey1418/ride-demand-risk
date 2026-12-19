@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: fct_zone_hour
+    description: Model table, one row per zone and hour. Features use hours up to t only. target_high_risk is the label at t plus lead_hours.
+    columns:
+      - name: hour_ts
+        tests:
+          - not_null
+      - name: zone_id
+        tests:
+          - not_null
+      - name: target_high_risk
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]

@@ -12,6 +12,11 @@ clean-targets: ["target"]
 
 vars:
   baseline_weeks: 4
+  lead_hours: 2
+  min_requests: 20
+  min_valid_wait_trips: 20
+  surge_sd: 1.5
+  wait_ratio: 1.3
   raw_glob: "../data/raw/fhvhv_tripdata_*.parquet"
 
 models:
@@ -22,4 +27,5 @@ models:
       +materialized: table
     marts:
       +materialized: table
+
 
