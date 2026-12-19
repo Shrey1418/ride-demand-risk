@@ -23,3 +23,8 @@ validation:
   min_rows: 10000000
   max_outside_month_pct: 0.1
   max_negative_wait_pct: 5
+
+label:
+  surge_sd: 1.5
+  wait_ratio: 1.3
+  min_valid_wait_trips: 20

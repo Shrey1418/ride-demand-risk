@@ -11,6 +11,7 @@ target-path: "target"
 clean-targets: ["target"]
 
 vars:
+  baseline_weeks: 4
   raw_glob: "../data/raw/fhvhv_tripdata_*.parquet"
 
 models:
@@ -21,3 +22,4 @@ models:
       +materialized: table
     marts:
       +materialized: table
+
