@@ -31,8 +31,7 @@ def download_month(month: str, chunk_mb: int = 8) -> Path:
             logging.info("Downloading %s (%.0f MB)", url, expected / 1024 / 1024)
             tmp = target.with_suffix(".part")
             with open(tmp, "wb") as f:
-                for chunk in resp.iter_content(chunk_size=chunk_mb * 1024 * 1024):
-                    f.write(chunk)
+                f.writelines(resp.iter_content(chunk_size=chunk_mb * 1024 * 1024))
 
         size = tmp.stat().st_size
         if expected and size != expected:

@@ -18,3 +18,8 @@ modeling:
   baseline_weeks: 8
   min_requests: 20
   alert_budget: 15
+
+validation:
+  min_rows: 10000000
+  max_outside_month_pct: 0.1
+  max_negative_wait_pct: 5
