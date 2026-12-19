@@ -11,3 +11,5 @@ dbt/logs/
 dbt/profiles.yml
 .pytest_cache/
 .ruff_cache/
+logs/
+artifacts/
