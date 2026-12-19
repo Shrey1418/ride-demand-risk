@@ -1,0 +1,7 @@
+ride_risk:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/ride_risk.duckdb
+      threads: 4

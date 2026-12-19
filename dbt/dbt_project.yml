@@ -1,0 +1,23 @@
+name: ride_risk
+version: "0.1.0"
+config-version: 2
+profile: ride_risk
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  raw_glob: "../data/raw/fhvhv_tripdata_*.parquet"
+
+models:
+  ride_risk:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

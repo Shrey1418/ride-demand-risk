@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_hvfhv_trips
+    description: Cleaned HVFHV trips, one row per trip. Rejected rows are counted in stg_hvfhv_rejects.
+    columns:
+      - name: company_code
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["HV0003", "HV0005"]
+              config:
+                severity: warn
+      - name: request_datetime
+        tests:
+          - not_null
+      - name: pickup_datetime
+        tests:
+          - not_null
+      - name: pickup_zone_id
+        tests:
+          - not_null
+      - name: wait_is_valid
+        description: True when 0 <= wait_seconds <= 3600. Only these trips feed wait metrics.
+  - name: stg_hvfhv_rejects
+    description: Count of rows removed from staging, by month and reason.
