@@ -12,9 +12,10 @@ Only ~1,000 trips per file were requested in the previous month.
 1. Demand = all trips, bucketed by request hour (negative-wait trips are real requests).
 2. Wait metrics use only trips with 0 <= wait <= 3600 seconds.
 3. Rows with trip_time <= 0 or dropoff before pickup go to a rejects table.
-4. First and last day of the full window are excluded from modeling (partial hours).
+4. The last day of the full window is excluded from modeling (its late-night requests are picked up in the next, not-yet-loaded month file). The first day is kept.
 5. on_scene_datetime is not used for labels: it is present for Uber but looks missing for Lyft.
 
 ## Consequences
 Wait metrics ignore about 1% of trips, more for Lyft. A sensitivity check without
 Lyft's negative-wait trips will be reported. Unfulfilled requests are not in the data.
+

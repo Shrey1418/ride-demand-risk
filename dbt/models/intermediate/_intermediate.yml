@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: int_zone_hour_agg
+    description: Sparse zone-hour aggregates. Only zone-hours that had at least one request exist here.
+  - name: int_zone_hour_demand
+    description: Dense grid, one row per zone and hour (zero-request hours included), built for leakage-safe rolling baselines.
+    columns:
+      - name: hour_ts
+        tests:
+          - not_null
+      - name: zone_id
+        tests:
+          - not_null
+      - name: requests
+        tests:
+          - not_null
