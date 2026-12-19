@@ -13,3 +13,4 @@ dbt/profiles.yml
 .ruff_cache/
 logs/
 artifacts/
+*.egg-info/
