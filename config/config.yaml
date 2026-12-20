@@ -30,3 +30,8 @@ label:
   min_valid_wait_trips: 20
 
 
+
+split:
+  val_start: "2024-06-01"
+  test_start: "2024-07-01"
+  end: "2024-08-31"
