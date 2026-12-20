@@ -29,7 +29,8 @@ def train_lgbm(
     model.fit(
         train[features],
         train["target_high_risk"].astype(int),
-        eval_set=[(val[features], val["target_high_risk"].astype(int))],
+        eval_X=val[features],
+        eval_y=val["target_high_risk"].astype(int),
         callbacks=[lgb.early_stopping(patience, verbose=False)],
     )
     return model
