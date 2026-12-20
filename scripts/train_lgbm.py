@@ -5,7 +5,8 @@ import pandas as pd
 from ride_risk.components.dataset import FEATURES, load_frame
 from ride_risk.components.evaluator import evaluate_scores
 from ride_risk.components.splitter import time_split
-from ride_risk.components.trainer import train_lgbm
+from ride_risk.components.trainer import DEFAULT_PARAMS, train_lgbm
+from ride_risk.tracking import log_run
 from ride_risk.utils import load_config, project_root
 
 config = load_config()
@@ -48,4 +49,21 @@ out_dir.mkdir(parents=True, exist_ok=True)
 model.booster_.save_model((out_dir / "lgbm_model.txt").as_posix())
 keep = ["hour_ts", "zone_id", "target_high_risk", "is_high_risk_now", "lgbm"]
 pd.concat([val[keep], test[keep]]).to_parquet(out_dir / "predictions.parquet", index=False)
-print("saved metrics, model and predictions to artifacts/")
+
+metrics = {}
+for row in rows:
+    for key in ["base_rate_pct", "pr_auc", "precision_at_k", "recall_at_k"]:
+        metrics[f"{row['split']}_{row['model']}_{key}"] = float(row[key])
+
+run_id = log_run(
+    run_name="lightgbm_full",
+    params={
+        **DEFAULT_PARAMS,
+        "best_iteration": model.best_iteration_,
+        "n_features": len(FEATURES),
+        "train_rows": len(train),
+    },
+    metrics=metrics,
+    artifact_paths=[out_dir / "lgbm_metrics.json", out_dir / "lgbm_model.txt"],
+)
+print(f"saved metrics, model and predictions to artifacts/. MLflow run id: {run_id}")

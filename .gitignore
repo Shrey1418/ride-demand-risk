@@ -14,3 +14,4 @@ dbt/profiles.yml
 logs/
 artifacts/
 *.egg-info/
+mlflow.db
