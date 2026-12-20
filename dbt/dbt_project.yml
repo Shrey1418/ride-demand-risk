@@ -11,7 +11,7 @@ target-path: "target"
 clean-targets: ["target"]
 
 vars:
-  baseline_weeks: 4
+  baseline_weeks: 8
   lead_hours: 2
   min_requests: 20
   min_valid_wait_trips: 20
@@ -27,5 +27,6 @@ models:
       +materialized: table
     marts:
       +materialized: table
+
 
 

@@ -11,11 +11,11 @@ data:
   base_url: "https://d37ci6vzurychx.cloudfront.net/trip-data"
   file_prefix: fhvhv_tripdata
   zone_lookup_url: "https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv"
-  months: ["2024-01", "2024-02"]
+  months: ["2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08"]
 
 modeling:
   lead_hours: 2
-  baseline_weeks: 4
+  baseline_weeks: 8
   min_requests: 20
   alert_budget: 15
 
@@ -28,4 +28,5 @@ label:
   surge_sd: 1.5
   wait_ratio: 1.3
   min_valid_wait_trips: 20
+
 
