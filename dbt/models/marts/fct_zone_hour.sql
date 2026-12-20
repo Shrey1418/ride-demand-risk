@@ -27,6 +27,9 @@ select
     lead(baseline_mean, {{ var('lead_hours') }}) over zone_w as target_baseline_mean,
     lead(baseline_std, {{ var('lead_hours') }}) over zone_w as target_baseline_std,
     lead(baseline_p90_wait, {{ var('lead_hours') }}) over zone_w as target_baseline_p90_wait,
+    lead(risk_last_week, {{ var('lead_hours') }}) over zone_w as target_risk_last_week,
+    lead(risk_rate_prior_weeks, {{ var('lead_hours') }}) over zone_w as target_risk_rate_prior_weeks,
     lead(is_high_risk, {{ var('lead_hours') }}) over zone_w as target_high_risk
 from {{ ref('int_zone_hour_label') }}
 window zone_w as (partition by zone_id order by hour_ts)
+
