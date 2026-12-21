@@ -33,6 +33,7 @@ def load_table(name: str) -> pd.DataFrame:
 
 pred = load_predictions()
 geo = load_geojson()
+YES_NO = {1: "yes", 0: "no"}
 
 st.title("NYC ride-hailing: which zones will be short of drivers in 2 hours?")
 st.caption(
@@ -47,21 +48,34 @@ tab_map, tab_zone, tab_model, tab_method = st.tabs(
 with tab_map:
     period = st.radio("Period", ["test", "validation"], horizontal=True)
     part = pred[pred["period"] == period]
+
+    events = part.groupby("hour_ts")["actual"].sum().sort_values(ascending=False).head(20)
+    options = ["Pick a time manually"] + [
+        f"{t:%Y-%m-%d %H:00}  ({int(n)} zones high-risk 2h later)" for t, n in events.items()
+    ]
+    choice = st.selectbox("Or jump to an eventful hour", options)
+
     days = sorted(part["hour_ts"].dt.date.unique())
     c1, c2, c3 = st.columns(3)
     day = c1.selectbox("Day", days)
     hour = c2.slider("Forecast made at the end of hour", 0, 23, 18)
     budget = c3.slider("Alert budget (zones)", 1, 20, 15)
 
-    ts = pd.Timestamp(day) + pd.Timedelta(hours=hour)
+    if choice == options[0]:
+        ts = pd.Timestamp(day) + pd.Timedelta(hours=hour)
+    else:
+        ts = events.index[options.index(choice) - 1]
+
     snap = part[part["hour_ts"] == ts].copy()
     if snap.empty:
         st.warning("No forecast for this hour. Pick another hour or day.")
     else:
         top = snap.nlargest(budget, "score")
+        target = ts + pd.Timedelta(hours=LEAD_HOURS)
         st.write(
-            f"Forecast made at {ts:%Y-%m-%d %H:00} for {ts + pd.Timedelta(hours=LEAD_HOURS):%H:00}. "
-            f"Of the top {budget} zones, **{int(top['actual'].sum())}** turned out high-risk."
+            f"Forecast made at {ts:%Y-%m-%d %H:00} for {target:%H:00}. "
+            f"Of the top {budget} zones, **{int(top['actual'].sum())}** turned out high-risk "
+            f"(**{int(snap['actual'].sum())}** zones were high-risk in total)."
         )
         fig = px.choropleth_map(
             snap,
@@ -71,17 +85,22 @@ with tab_map:
             color_continuous_scale="YlOrRd",
             range_color=(0, float(part["score"].quantile(0.999))),
             map_style="carto-positron",
-            zoom=9,
-            center={"lat": 40.72, "lon": -73.95},
-            opacity=0.7,
+            zoom=10,
+            center={"lat": 40.70, "lon": -73.95},
+            opacity=0.75,
             hover_name="zone",
             hover_data={"borough": True, "score": ":.3f", "zone_id": False},
         )
-        fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0}, height=550)
+        fig.update_traces(marker_line_width=0.3)
+        fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0}, height=600)
         st.plotly_chart(fig, width="stretch")
 
-        table = top[["zone", "borough", "score", "risk_now", "actual"]].rename(
+        table = top[["zone", "borough", "score", "risk_now", "actual"]].copy()
+        table["risk_now"] = table["risk_now"].map(YES_NO)
+        table["actual"] = table["actual"].map(YES_NO)
+        table = table.rename(
             columns={
+                "score": "predicted risk",
                 "risk_now": "risky now",
                 "actual": "actually high-risk 2h later",
             }
@@ -161,8 +180,8 @@ files are validated, and 18 dbt tests pass, including leakage checks.
 - The label is an operational definition, not ground truth, so the model partly re-learns the rule.
 - Gain over the persistence baseline is modest but consistent (about 1 to 2 precision points
   at equal volume); the test period has about 4,100 positives, so small differences are uncertain.
+- Most hours show few or no hits among the top zones. Risk is rare (about 1% of zone-hours).
 - Only completed trips are in the data. Unfulfilled requests are invisible, so true demand is understated.
 - No weather or event data. Test period is two summer months in one city.
 """
     )
-
