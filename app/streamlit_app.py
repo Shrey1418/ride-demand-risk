@@ -97,7 +97,7 @@ PLOT = {
 }
 
 st.set_page_config(
-    page_title="RideRisk NYC",
+    page_title="RideRisk NYC", page_icon="\U0001F695", page_icon="\U0001F695", page_icon="\U0001F695",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -377,7 +377,7 @@ with bar_left:
         unsafe_allow_html=True,
     )
 with bar_theme:
-    st.toggle("Light mode", key="light_mode")
+    st.toggle("Appearance", key="light_mode", help="Off = dark, on = light")
 with bar_about:
     if st.button("About", key="about_btn", width="stretch"):
         about_dialog()
@@ -673,3 +673,6 @@ st.markdown(
     f'Code, tests and design decisions on <a href="{REPO_URL}">GitHub</a>.</div>',
     unsafe_allow_html=True,
 )
+
+
+
