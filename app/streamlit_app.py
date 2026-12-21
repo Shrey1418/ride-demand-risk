@@ -15,14 +15,86 @@ PERIODS = {
     "validation": "Jun 2024 (validation)",
 }
 MOMENTS = ["Busy hour", "Citywide surge", "Pick my own"]
-RISK_SCALE = [
-    [0.0, "#1C2733"],
-    [0.25, "#1E4A7A"],
-    [0.55, "#38BDF8"],
-    [0.8, "#FBBF24"],
-    [1.0, "#F43F5E"],
-]
 TRANSPARENT = [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]]
+
+THEMES = {
+    "dark": {
+        "bg": "#0F1419",
+        "card": "#171E26",
+        "card2": "#1A2330",
+        "text": "#E8EDF2",
+        "soft": "#CBD5E1",
+        "muted": "#94A3B8",
+        "border": "#222C37",
+        "border2": "#243140",
+        "row": "#1E2833",
+        "hover": "#1B2530",
+        "accent": "#38BDF8",
+        "accent2": "#A78BFA",
+        "on-accent": "#0F1419",
+        "ring": "#38BDF8",
+        "good": "#34D399",
+        "good-bg": "rgba(52,211,153,0.15)",
+        "warn": "#FBBF24",
+        "warn-bg": "rgba(251,191,36,0.15)",
+        "bad": "#FB7185",
+        "bad-bg": "rgba(244,63,94,0.12)",
+        "calm-bg": "rgba(148,163,184,0.15)",
+        "foot": "#64748B",
+    },
+    "light": {
+        "bg": "#F4F7FB",
+        "card": "#FFFFFF",
+        "card2": "#F8FAFC",
+        "text": "#0F172A",
+        "soft": "#334155",
+        "muted": "#64748B",
+        "border": "#E2E8F0",
+        "border2": "#E2E8F0",
+        "row": "#EEF2F7",
+        "hover": "#F1F5F9",
+        "accent": "#0284C7",
+        "accent2": "#7C3AED",
+        "on-accent": "#FFFFFF",
+        "ring": "#0369A1",
+        "good": "#047857",
+        "good-bg": "rgba(5,150,105,0.12)",
+        "warn": "#B45309",
+        "warn-bg": "rgba(217,119,6,0.14)",
+        "bad": "#BE123C",
+        "bad-bg": "rgba(225,29,72,0.10)",
+        "calm-bg": "rgba(100,116,139,0.14)",
+        "foot": "#94A3B8",
+    },
+}
+PLOT = {
+    "dark": {
+        "template": "plotly_dark",
+        "map": "carto-darkmatter",
+        "line": "#0F1419",
+        "font": "#E8EDF2",
+        "scale": [
+            [0.0, "#1C2733"],
+            [0.25, "#1E4A7A"],
+            [0.55, "#38BDF8"],
+            [0.8, "#FBBF24"],
+            [1.0, "#F43F5E"],
+        ],
+    },
+    "light": {
+        "template": "plotly_white",
+        "map": "carto-positron",
+        "line": "#FFFFFF",
+        "font": "#0F172A",
+        "scale": [
+            [0.0, "#EEF2F7"],
+            [0.25, "#BAE6FD"],
+            [0.55, "#38BDF8"],
+            [0.8, "#F59E0B"],
+            [1.0, "#E11D48"],
+        ],
+    },
+}
 
 st.set_page_config(
     page_title="RideRisk NYC",
@@ -30,65 +102,139 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-CSS = """
-<style>
-.stApp {background: #0F1419;}
-.block-container {padding-top: 1.4rem; max-width: 1280px;}
+theme_name = "light" if st.session_state.get("light_mode", False) else "dark"
+T = THEMES[theme_name]
+P = PLOT[theme_name]
+
+BASE_CSS = """
+.stApp {background: var(--bg);}
+.block-container {padding-top: 1.2rem; max-width: 1280px;}
 #MainMenu, footer, header {visibility: hidden;}
-.brand {font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: #E8EDF2;}
-.brand span {color: #38BDF8;}
-.tagline {color: #94A3B8; font-size: 1.02rem; margin: 2px 0 14px 0;}
-.q {font-weight: 700; color: #E8EDF2; margin-bottom: 6px; font-size: 0.95rem;}
+.brand {font-size: 1.9rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text);}
+.brand span {color: var(--accent);}
+.tagline {color: var(--muted); font-size: 1.02rem; margin: 2px 0 6px 0;}
+.q {font-weight: 700; color: var(--text); margin-bottom: 6px; font-size: 0.95rem;}
 .q span {display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center;
-  border-radius: 50%; background: #38BDF8; color: #0F1419; font-size: 0.78rem; margin-right: 8px;}
-.when {font-size: 1.05rem; color: #CBD5E1; margin: 6px 0 12px 0;}
-.when b {color: #38BDF8;}
-.section {font-size: 1.05rem; font-weight: 700; color: #E8EDF2; margin: 18px 0 10px 0;}
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 0.78rem; margin-right: 8px;}
+.when {font-size: 1.05rem; color: var(--soft); margin: 6px 0 12px 0;}
+.when b {color: var(--accent);}
+.section {font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 18px 0 10px 0;}
 .stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;}
-.stat {background: #171E26; border: 1px solid #222C37; border-radius: 14px; padding: 14px 18px;}
-.stat-label {font-size: 0.74rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;}
-.stat-value {font-size: 1.5rem; font-weight: 700; color: #E8EDF2; margin-top: 2px;}
-.stat-note {font-size: 0.78rem; color: #94A3B8; margin-top: 2px;}
+.stat {background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;}
+.stat-label {font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;}
+.stat-value {font-size: 1.5rem; font-weight: 700; color: var(--text); margin-top: 2px;}
+.stat-note {font-size: 0.78rem; color: var(--muted); margin-top: 2px;}
 .cards {display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px;}
-.card {background: linear-gradient(160deg, #1A2330, #171E26); border: 1px solid #243140;
+.card {background: linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid var(--border2);
   border-radius: 16px; padding: 16px 18px; position: relative;}
-.card .rank {position: absolute; top: 14px; right: 16px; font-weight: 800; color: #A78BFA; font-size: 1.1rem;}
-.card .zone {font-size: 1.15rem; font-weight: 700; padding-right: 36px;}
-.card .sub {color: #94A3B8; font-size: 0.85rem; margin-bottom: 8px;}
-.card .risk {font-size: 2rem; font-weight: 800; color: #38BDF8;}
-.card .risk small {font-size: 0.8rem; color: #94A3B8; font-weight: 500;}
-.bar {height: 6px; background: #243140; border-radius: 99px; margin: 8px 0 12px 0; overflow: hidden;}
-.bar > div {height: 100%; background: linear-gradient(90deg, #38BDF8, #A78BFA); border-radius: 99px;}
+.card .rank {position: absolute; top: 14px; right: 16px; font-weight: 800; color: var(--accent2); font-size: 1.1rem;}
+.card .zone {font-size: 1.15rem; font-weight: 700; padding-right: 36px; color: var(--text);}
+.card .sub {color: var(--muted); font-size: 0.85rem; margin-bottom: 8px;}
+.card .risk {font-size: 2rem; font-weight: 800; color: var(--accent);}
+.card .risk small {font-size: 0.8rem; color: var(--muted); font-weight: 500;}
+.bar {height: 6px; background: var(--border2); border-radius: 99px; margin: 8px 0 12px 0; overflow: hidden;}
+.bar > div {height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px;}
 .badge {display: inline-block; font-size: 0.74rem; padding: 3px 9px; border-radius: 99px;
   margin-right: 6px; font-weight: 600;}
-.badge.warn {background: rgba(251,191,36,0.15); color: #FBBF24;}
-.badge.calm {background: rgba(148,163,184,0.15); color: #94A3B8;}
-.badge.hit {background: rgba(52,211,153,0.15); color: #34D399;}
-.badge.miss {background: rgba(244,63,94,0.12); color: #FB7185;}
-.tablewrap {max-height: 560px; overflow-y: auto; border: 1px solid #222C37; border-radius: 14px;
-  background: #171E26;}
-table.rank {width: 100%; border-collapse: collapse; font-size: 0.88rem;}
-table.rank th {text-align: left; color: #94A3B8; font-weight: 600; padding: 10px 12px;
-  border-bottom: 1px solid #243140; position: sticky; top: 0; background: #171E26;}
-table.rank td {padding: 9px 12px; border-bottom: 1px solid #1E2833; vertical-align: middle;}
-table.rank tr:hover td {background: #1B2530;}
-.muted {color: #94A3B8; font-size: 0.78rem;}
-.minibar {height: 5px; width: 90px; background: #243140; border-radius: 99px; margin-bottom: 4px; overflow: hidden;}
-.minibar > div {height: 100%; background: #38BDF8; border-radius: 99px;}
-.legend {color: #94A3B8; font-size: 0.82rem; margin-top: 6px;}
+.badge.warn {background: var(--warn-bg); color: var(--warn);}
+.badge.calm {background: var(--calm-bg); color: var(--muted);}
+.badge.hit {background: var(--good-bg); color: var(--good);}
+.badge.miss {background: var(--bad-bg); color: var(--bad);}
+.tablewrap {max-height: 560px; overflow-y: auto; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--card);}
+table.rank {width: 100%; border-collapse: collapse; font-size: 0.88rem; color: var(--text);}
+table.rank th {text-align: left; color: var(--muted); font-weight: 600; padding: 10px 12px;
+  border-bottom: 1px solid var(--border2); position: sticky; top: 0; background: var(--card);}
+table.rank td {padding: 9px 12px; border-bottom: 1px solid var(--row); vertical-align: middle;}
+table.rank tr:hover td {background: var(--hover);}
+.muted {color: var(--muted); font-size: 0.78rem;}
+.minibar {height: 5px; width: 90px; background: var(--border2); border-radius: 99px; margin-bottom: 4px; overflow: hidden;}
+.minibar > div {height: 100%; background: var(--accent); border-radius: 99px;}
+.legend {color: var(--muted); font-size: 0.82rem; margin-top: 6px;}
 .dot {display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 5px 0 12px;}
-.ring {display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid #38BDF8;
+.ring {display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--ring);
   margin: 0 5px 0 0; vertical-align: -2px;}
 .notes {display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px;}
-.note {background: #171E26; border: 1px solid #222C37; border-radius: 14px; padding: 16px 18px;
-  color: #CBD5E1; font-size: 0.92rem; line-height: 1.5;}
-.note h4 {margin: 0 0 8px 0; color: #38BDF8; font-size: 1rem;}
+.note {background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+  color: var(--soft); font-size: 0.92rem; line-height: 1.5;}
+.note h4 {margin: 0 0 8px 0; color: var(--accent); font-size: 1rem;}
 .note ul {padding-left: 18px; margin: 0;}
-.foot {color: #64748B; font-size: 0.82rem; margin-top: 24px; border-top: 1px solid #222C37; padding-top: 12px;}
-.foot a {color: #38BDF8;}
-</style>
+.about h4 {margin: 16px 0 6px 0; color: var(--accent); font-size: 1.02rem;}
+.about p, .about li {color: var(--soft); line-height: 1.55; font-size: 0.95rem;}
+.about ul, .about ol {padding-left: 20px; margin: 0;}
+.foot {color: var(--foot); font-size: 0.82rem; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 12px;}
+.foot a {color: var(--accent);}
+.stButton > button {border-radius: 999px; border: 1px solid var(--accent); background: transparent;
+  color: var(--accent); font-weight: 600;}
+.stButton > button:hover {background: var(--accent); color: var(--on-accent); border-color: var(--accent);}
+.stButton > button p {color: inherit !important;}
 """
-st.markdown(CSS, unsafe_allow_html=True)
+
+LIGHT_FIXES = """
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {
+  background: var(--bg) !important; color: var(--text) !important;}
+[data-testid="stMarkdownContainer"] p, [data-testid="stMarkdownContainer"] li {color: var(--text);}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {color: var(--muted) !important;}
+[data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label {color: var(--text) !important;}
+[data-testid="stRadio"] label p, [data-testid="stToggle"] label p {color: var(--text) !important;}
+[data-testid="stSliderThumbValue"], [data-testid="stSliderTickBarMin"], [data-testid="stSliderTickBarMax"],
+[data-testid="stTickBarMin"], [data-testid="stTickBarMax"] {color: var(--text) !important;}
+[data-baseweb="select"] > div {background: var(--card) !important; border-color: var(--border) !important;}
+[data-baseweb="select"] * {color: var(--text) !important;}
+[data-baseweb="popover"], [data-baseweb="menu"], ul[role="listbox"] {background: var(--card) !important;}
+[data-baseweb="menu"] li, ul[role="listbox"] li {color: var(--text) !important;}
+button[data-baseweb="tab"] p {color: var(--muted) !important;}
+button[data-baseweb="tab"][aria-selected="true"] p {color: var(--accent) !important;}
+[data-testid="stVerticalBlockBorderWrapper"] {border-color: var(--border) !important; background: var(--card);}
+[data-testid="stExpander"] details {background: var(--card) !important; border-color: var(--border) !important;}
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * {color: var(--text) !important;}
+div[role="dialog"] {background: var(--card) !important;}
+div[role="dialog"] h2, div[role="dialog"] h3 {color: var(--text) !important;}
+div[role="dialog"] button svg {color: var(--text) !important;}
+"""
+
+root_vars = ":root {" + "".join(f"--{k}: {v};" for k, v in T.items()) + "}"
+extra_css = LIGHT_FIXES if theme_name == "light" else ""
+st.markdown(f"<style>{root_vars}{BASE_CSS}{extra_css}</style>", unsafe_allow_html=True)
+
+ABOUT_HTML = (
+    '<div class="about">'
+    "<h4>What is RideRisk NYC?</h4>"
+    "<p>Ride apps like Uber and Lyft work best when drivers are in the right places. Sometimes a "
+    "neighbourhood suddenly gets busy and riders wait much longer than usual. RideRisk studies about "
+    "200 million past trips in New York City, learns the warning signs, and predicts which taxi zones "
+    "will run short of drivers <b>2 hours from now</b>.</p>"
+    "<h4>Words used on this site</h4>"
+    "<ul>"
+    "<li><b>Stressed zone</b>: far more ride requests than usual <i>and</i> riders waiting much "
+    "longer than usual, compared with the same zone at the same time of the week.</li>"
+    "<li><b>Predicted risk</b>: the model's chance (in percent) that a zone will be stressed 2 hours later.</li>"
+    "<li><b>Zones your team can handle</b>: how many zones you can act on in one hour.</li>"
+    "</ul>"
+    "<h4>How to use it</h4>"
+    "<ol>"
+    "<li>Pick the months. The test months were never used for training.</li>"
+    "<li>Pick a moment. Start with <b>Busy hour</b>, or choose your own day and hour.</li>"
+    "<li>Set how many zones your team can handle.</li>"
+    "<li>Read <b>Top picks</b> first: these are the zones to check first. On the map, a coloured "
+    "outline marks zones we would alert on and a red dot marks zones that really became stressed. "
+    "The list shows the same zones with their risk.</li>"
+    "<li>Use the other tabs to see one zone over time, how good the forecast is, and its limits.</li>"
+    "</ol>"
+    "<h4>Good to know</h4>"
+    "<ul>"
+    "<li>This is a <b>replay</b> on past data (Nov 2023 to Aug 2024), not live traffic.</li>"
+    "<li>The forecast is useful but modest: with 15 alerts per hour it finds about 1 in 5 stressed "
+    "zone-hours. Stress is rare, so most hours catch only a few zones.</li>"
+    "<li>Only completed trips are in the data, and there is no weather or event information.</li>"
+    "</ul>"
+    "</div>"
+)
+
+
+@st.dialog("About RideRisk NYC", width="large")
+def about_dialog() -> None:
+    st.markdown(ABOUT_HTML, unsafe_allow_html=True)
 
 
 @st.cache_data
@@ -193,13 +339,26 @@ def ranked_table(top: pd.DataFrame, cap: float) -> str:
     return '<div class="tablewrap"><table class="rank">' + head + "".join(rows) + "</table></div>"
 
 
-def dark(fig, height: int | None = None):
+def fmt(value) -> str:
+    return f"{value:.3f}" if isinstance(value, float) else str(value)
+
+
+def plain_table(df: pd.DataFrame) -> str:
+    head = "".join(f"<th>{html.escape(str(c))}</th>" for c in df.columns)
+    body = "".join(
+        "<tr>" + "".join(f"<td>{html.escape(fmt(v))}</td>" for v in row) + "</tr>"
+        for row in df.itertuples(index=False)
+    )
+    return f'<div class="tablewrap"><table class="rank"><tr>{head}</tr>{body}</table></div>'
+
+
+def style_fig(fig, height: int | None = None):
     fig.update_layout(
-        template="plotly_dark",
+        template=P["template"],
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         margin={"l": 0, "r": 0, "t": 10, "b": 0},
-        font={"color": "#E8EDF2"},
+        font={"color": P["font"]},
     )
     if height:
         fig.update_layout(height=height)
@@ -209,11 +368,19 @@ def dark(fig, height: int | None = None):
 pred = load_predictions()
 geo, centers = load_geo()
 
-st.markdown(
-    '<div class="brand">Ride<span>Risk</span> NYC</div>'
-    '<div class="tagline">Know which zones will run short of drivers, 2 hours before riders start waiting.</div>',
-    unsafe_allow_html=True,
-)
+bar_left, bar_theme, bar_about = st.columns([7, 1.7, 1.1], vertical_alignment="center")
+with bar_left:
+    st.markdown(
+        '<div class="brand">Ride<span>Risk</span> NYC</div>'
+        '<div class="tagline">Know which zones will run short of drivers, '
+        "2 hours before riders start waiting.</div>",
+        unsafe_allow_html=True,
+    )
+with bar_theme:
+    st.toggle("Light mode", key="light_mode")
+with bar_about:
+    if st.button("About", key="about_btn", width="stretch"):
+        about_dialog()
 
 with st.container(border=True):
     qa, qb, qc = st.columns([1.1, 2.3, 1.2], gap="large")
@@ -304,16 +471,16 @@ with tab_forecast:
                 geojson=geo,
                 locations="zone_id",
                 color="score",
-                color_continuous_scale=RISK_SCALE,
+                color_continuous_scale=P["scale"],
                 range_color=(0, float(part["score"].quantile(0.999))),
-                map_style="carto-darkmatter",
+                map_style=P["map"],
                 zoom=9.6,
                 center={"lat": 40.71, "lon": -73.95},
                 opacity=0.8,
                 hover_name="zone",
                 hover_data={"borough": True, "score": ":.1%", "zone_id": False},
             )
-            fig.update_traces(marker_line_width=0.3, marker_line_color="#0F1419")
+            fig.update_traces(marker_line_width=0.3, marker_line_color=P["line"])
             fig.add_trace(
                 go.Choroplethmap(
                     geojson=geo,
@@ -321,7 +488,7 @@ with tab_forecast:
                     z=[1] * len(top),
                     colorscale=TRANSPARENT,
                     showscale=False,
-                    marker={"line": {"width": 2.5, "color": "#38BDF8"}},
+                    marker={"line": {"width": 2.5, "color": T["ring"]}},
                     hoverinfo="skip",
                 )
             )
@@ -338,7 +505,7 @@ with tab_forecast:
                     )
                 )
             fig.update_coloraxes(colorbar_title="Risk", colorbar_tickformat=".0%")
-            dark(fig, 560)
+            style_fig(fig, 560)
             fig.update_layout(margin={"l": 0, "r": 0, "t": 0, "b": 0})
             st.plotly_chart(fig, width="stretch")
             st.markdown(
@@ -393,7 +560,7 @@ with tab_zone:
         y="score",
         labels={"target_ts": "Hour being forecast", "score": "Predicted risk"},
     )
-    fig.update_traces(line={"color": "#38BDF8", "width": 2})
+    fig.update_traces(line={"color": T["accent"], "width": 2})
     hits = win[win["actual"] == 1]
     fig.add_scatter(
         x=hits["target_ts"],
@@ -403,7 +570,7 @@ with tab_zone:
         name="Really became stressed",
     )
     fig.update_yaxes(tickformat=".0%")
-    st.plotly_chart(dark(fig), width="stretch")
+    st.plotly_chart(style_fig(fig), width="stretch")
     st.markdown(
         '<div class="legend">Red dots are hours that really became stressed. '
         "Ideally the line is high there.</div>",
@@ -463,18 +630,18 @@ with tab_model:
         x=persist["alerts_per_hour"],
         y=persist["recall"],
         mode="markers",
-        marker={"symbol": "x", "size": 12, "color": "#FBBF24"},
+        marker={"symbol": "x", "size": 12, "color": "#F59E0B"},
         name="Simple rule",
     )
     fig.update_yaxes(tickformat=".0%")
-    st.plotly_chart(dark(fig), width="stretch")
+    st.plotly_chart(style_fig(fig), width="stretch")
     st.markdown(
         '<div class="legend">More alerts find more stressed zones. The simple rule only works '
-        "at the one volume it produces on its own (yellow cross).</div>",
+        "at the one volume it produces on its own (orange cross).</div>",
         unsafe_allow_html=True,
     )
     with st.expander("Full comparison table"):
-        st.dataframe(mv, width="stretch", hide_index=True)
+        st.markdown(plain_table(mv), unsafe_allow_html=True)
 
 with tab_method:
     st.markdown('<div class="section">How it works and where it falls short</div>', unsafe_allow_html=True)
