@@ -1,0 +1,42 @@
+[
+  {
+    "rows": 188834,
+    "base_rate_pct": 1.85,
+    "pr_auc": 0.0263,
+    "flagged": 2718,
+    "precision_at_k": 0.10890360559234731,
+    "recall_at_k": 0.08481375358166189,
+    "split": "val",
+    "model": "persistence"
+  },
+  {
+    "rows": 188834,
+    "base_rate_pct": 1.85,
+    "pr_auc": 0.0567,
+    "flagged": 10770,
+    "precision_at_k": 0.0637883008356546,
+    "recall_at_k": 0.19684813753581662,
+    "split": "val",
+    "model": "lightgbm"
+  },
+  {
+    "rows": 384506,
+    "base_rate_pct": 1.07,
+    "pr_auc": 0.0346,
+    "flagged": 2495,
+    "precision_at_k": 0.11743486973947896,
+    "recall_at_k": 0.071133770332605,
+    "split": "test",
+    "model": "persistence"
+  },
+  {
+    "rows": 384506,
+    "base_rate_pct": 1.07,
+    "pr_auc": 0.0653,
+    "flagged": 21930,
+    "precision_at_k": 0.0382124943000456,
+    "recall_at_k": 0.2034474386987133,
+    "split": "test",
+    "model": "lightgbm"
+  }
+]

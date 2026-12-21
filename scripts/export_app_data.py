@@ -6,10 +6,10 @@ import requests
 
 from ride_risk.utils import load_config, project_root
 
-GEOJSON_URL = (
-    "https://data.cityofnewyork.us/api/geospatial/d3c5-ddgc"
-    "?method=export&format=GeoJSON"
-)
+GEOJSON_URLS = [
+    "https://data.cityofnewyork.us/api/v3/views/8meu-9t5y/query.geojson?accessType=DOWNLOAD",
+    "https://data.cityofnewyork.us/resource/8meu-9t5y.geojson?$limit=1000",
+]
 
 
 def round_coords(obj, digits=4):
@@ -18,6 +18,30 @@ def round_coords(obj, digits=4):
     if isinstance(obj, list):
         return [round_coords(x, digits) for x in obj]
     return obj
+
+
+def fetch_geojson() -> dict:
+    errors = []
+    for url in GEOJSON_URLS:
+        try:
+            resp = requests.get(url, timeout=120)
+            resp.raise_for_status()
+            data = resp.json()
+        except (requests.RequestException, ValueError) as exc:
+            errors.append(f"{url}: {exc}")
+            continue
+        if data.get("features"):
+            print(f"GeoJSON downloaded from: {url}")
+            return data
+        errors.append(f"{url}: no features in response")
+    raise SystemExit("could not download zone shapes:\n" + "\n".join(errors))
+
+
+def zone_id_of(props: dict) -> int:
+    for key, value in props.items():
+        if key.lower().replace("_", "") == "locationid":
+            return int(value)
+    raise SystemExit(f"no location id in properties: {sorted(props)}")
 
 
 root = project_root()
@@ -43,15 +67,12 @@ zones = pd.read_csv(root / "dbt" / "seeds" / "taxi_zone_lookup.csv")
 zones = zones.rename(columns={"LocationID": "zone_id", "Borough": "borough", "Zone": "zone"})
 zones[["zone_id", "borough", "zone"]].to_csv(assets / "zones.csv", index=False)
 
-resp = requests.get(GEOJSON_URL, timeout=120)
-resp.raise_for_status()
 features = []
-for feat in resp.json()["features"]:
-    props = {key.lower(): value for key, value in feat["properties"].items()}
-    if "location_id" not in props:
-        raise SystemExit(f"unexpected GeoJSON properties: {sorted(props)}")
-    zone_id = int(props["location_id"])
-    geometry = feat["geometry"]
+for feat in fetch_geojson()["features"]:
+    geometry = feat.get("geometry")
+    if not geometry:
+        continue
+    zone_id = zone_id_of(feat["properties"])
     features.append(
         {
             "type": "Feature",

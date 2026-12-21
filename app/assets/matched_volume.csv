@@ -1,0 +1,11 @@
+split,model,volume_x,alerts_per_hour,precision,recall,lift_vs_random
+val,persistence,1,3.786,0.109,0.085,5.892
+val,lightgbm,1,3.786,0.122,0.095,6.589
+val,lightgbm,2,7.571,0.092,0.144,4.997
+val,lightgbm,4,15.0,0.064,0.197,3.451
+val,lightgbm,8,15.0,0.064,0.197,3.451
+test,persistence,1,1.707,0.117,0.071,10.962
+test,lightgbm,1,1.707,0.136,0.082,12.684
+test,lightgbm,2,3.413,0.092,0.111,8.568
+test,lightgbm,4,6.826,0.061,0.149,5.734
+test,lightgbm,8,13.653,0.041,0.197,3.793
