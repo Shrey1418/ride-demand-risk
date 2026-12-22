@@ -674,3 +674,22 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+
+# The About popup is drawn outside the page, so it keeps Streamlit's base (dark) colours.
+# Give it the same background and text colour as the active theme (works for dark and light).
+st.markdown(
+    """
+    <style>
+    div[data-testid="stDialog"] div[role="dialog"] {
+        background: var(--bg) !important;
+    }
+    div[data-testid="stDialog"] div[role="dialog"] h1,
+    div[data-testid="stDialog"] div[role="dialog"] h2,
+    div[data-testid="stDialog"] div[role="dialog"] button {
+        color: var(--text) !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
