@@ -232,9 +232,27 @@ ABOUT_HTML = (
 )
 
 
+ABOUT_CSS = """
+<style>
+div[role="dialog"],
+div[role="dialog"] > div {
+    background: var(--bg) !important;
+}
+div[role="dialog"] h2,
+div[role="dialog"] button {
+    color: var(--text) !important;
+}
+.about {
+    background: var(--bg);
+    color: var(--soft);
+}
+</style>
+"""
+
+
 @st.dialog("About RideRisk NYC", width="large")
 def about_dialog() -> None:
-    st.markdown(ABOUT_HTML, unsafe_allow_html=True)
+    st.markdown(ABOUT_CSS + ABOUT_HTML, unsafe_allow_html=True)
 
 
 @st.cache_data
