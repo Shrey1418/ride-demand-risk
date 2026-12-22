@@ -97,7 +97,7 @@ PLOT = {
 }
 
 st.set_page_config(
-    page_title="RideRisk NYC", page_icon="\U0001F695", page_icon="\U0001F695", page_icon="\U0001F695",
+    page_title="RideRisk NYC", page_icon="\U0001F695",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -673,6 +673,4 @@ st.markdown(
     f'Code, tests and design decisions on <a href="{REPO_URL}">GitHub</a>.</div>',
     unsafe_allow_html=True,
 )
-
-
 
