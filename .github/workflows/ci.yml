@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pip install -e .
+      - run: ruff check .
+      - run: pytest -q
+
+  dbt:
+    name: dbt build on a small fixture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install dbt-core dbt-duckdb duckdb
+      - name: Build the fixture and the dbt project
+        env:
+          DBT_PROFILES_DIR: .
+        run: |
+          python scripts/make_ci_fixture.py data/raw
+          cp dbt/profiles.yml.example dbt/profiles.yml
+          cd dbt
+          dbt build --vars '{baseline_weeks: 2}'
+      - name: Check the label logic fired exactly once
+        run: |
+          python -c "
+          import duckdb
+          con = duckdb.connect('data/ride_risk.duckdb', read_only=True)
+          n = con.execute('select count(*) from fct_zone_hour where target_high_risk = 1').fetchone()[0]
+          assert n == 1, f'expected 1 positive target, got {n}'
+          print('label check passed')
+          "
