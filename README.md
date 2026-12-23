@@ -29,6 +29,19 @@ flowchart LR
 - Time-based split: train to May 2024, validate on June, test on July and August
 - Experiment tracking with MLflow, CI with GitHub Actions, orchestration with Airflow
 
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | Python, SQL |
+| Data processing and modelling layers | DuckDB, dbt, pandas |
+| Machine learning | LightGBM, scikit-learn |
+| Experiment tracking | MLflow |
+| App | Streamlit, Plotly |
+| Orchestration | Apache Airflow, Docker |
+| Testing and CI | pytest, dbt tests, Ruff, GitHub Actions |
+
+
 ## Results
 The baseline is **persistence**: if a zone is high risk now, assume it will be in 2 hours.
 
