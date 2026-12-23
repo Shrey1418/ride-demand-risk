@@ -203,7 +203,7 @@ ABOUT_HTML = (
     "<p>Ride apps like Uber and Lyft work best when drivers are in the right places. Sometimes a "
     "neighbourhood suddenly gets busy and riders wait much longer than usual. RideRisk studies about "
     "200 million past trips in New York City, learns the warning signs, and predicts which taxi zones "
-    "will run short of drivers <b>2 hours from now</b>.</p>"
+    "are at risk of high demand and long waits <b>2 hours from now</b>.</p>"
     "<h4>Words used on this site</h4>"
     "<ul>"
     "<li><b>Stressed zone</b>: far more ride requests than usual <i>and</i> riders waiting much "
@@ -390,8 +390,8 @@ bar_left, bar_theme, bar_about = st.columns([7, 1.7, 1.1], vertical_alignment="c
 with bar_left:
     st.markdown(
         '<div class="brand">Ride<span>Risk</span> NYC</div>'
-        '<div class="tagline">Know which zones will run short of drivers, '
-        "2 hours before riders start waiting.</div>",
+        '<div class="tagline">Know which zones are at risk of high demand and long waits, '
+        "2 hours ahead.</div>",
         unsafe_allow_html=True,
     )
 with bar_theme:
