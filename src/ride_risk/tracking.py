@@ -1,3 +1,5 @@
+import os
+
 import mlflow
 
 from ride_risk.utils import project_root
@@ -10,7 +12,7 @@ def log_run(
     artifact_paths: list,
     experiment: str = "ride-demand-risk",
 ) -> str:
-    db_path = (project_root() / "mlflow.db").as_posix()
+    db_path = (project_root() / os.getenv("MLFLOW_DB_FILE", "mlflow.db")).as_posix()
     mlflow.set_tracking_uri(f"sqlite:///{db_path}")
     mlflow.set_experiment(experiment)
     with mlflow.start_run(run_name=run_name) as run:

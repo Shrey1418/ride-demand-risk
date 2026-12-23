@@ -1,0 +1,12 @@
+ride_risk:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/ride_risk.duckdb
+      threads: 1
+      settings:
+        memory_limit: 6GB
+        threads: 2
+        temp_directory: /tmp/duckdb_spill
+        max_temp_directory_size: 15GB

@@ -90,7 +90,7 @@ collection = {"type": "FeatureCollection", "features": features}
 )
 
 for name in ["alert_curve.csv", "matched_volume.csv", "lgbm_metrics.json"]:
-    shutil.copy(artifacts / name, assets / name)
+    shutil.copyfile(artifacts / name, assets / name)
 
 for path in sorted(assets.iterdir()):
     print(f"{path.name:24s} {path.stat().st_size / 1024 / 1024:6.2f} MB")

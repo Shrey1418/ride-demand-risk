@@ -1,0 +1,13 @@
+services:
+  airflow:
+    build: .
+    container_name: ride-airflow
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+    volumes:
+      - ..:/opt/project
+      - ./dags:/opt/airflow/dags
